@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Toko Gocapan — Sembako & Kebutuhan Rumah Tangga</title>
+  <meta name="description" content="Toko Gocapan menjual sembako dan kebutuhan rumah tangga. Harga hemat, layanan cepat.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --brand: #0ea5e9; /* sky-500 */
+      --brand-dark: #0284c7; /* sky-600 */
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --border: #e2e8f0;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; }
+    a { color: var(--brand-dark); text-decoration: none; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--card); border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto auto; gap: 16px;
+      align-items: center; padding: 12px 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand .logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      display: grid; place-items: center; color: #fff; font-weight: 700;
+      box-shadow: var(--shadow);
+    }
+    .brand .name { font-weight: 700; letter-spacing: .2px; }
+    .tools { display: flex; gap: 12px; align-items: center; }
+    .search {
+      display: flex; align-items: center; gap: 8px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+    }
+    .search input { border: none; outline: none; background: transparent; width: 220px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--brand); color: #fff; border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow);
+    }
+    .btn.secondary { background: #fff; color: var(--text); border: 1px solid var(--border); box-shadow: none; }
+    .btn.small { padding: 6px 10px; font-weight: 600; }
+    .pill {
+      border: 1px solid var(--border); background: #fff; padding: 6px 10px; border-radius: 999px; cursor: pointer;
+    }
+    main { max-width: 1080px; margin: 24px auto; padding: 0 16px; }
+    .hero {
+      background: linear-gradient(135deg, rgba(14,165,233,.08), rgba(34,197,94,.08));
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      display: grid; grid-template-columns: 1.4fr .6fr; gap: 16px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 24px; }
+    .hero p { margin: 0; color: var(--muted); }
+    .hero .badges { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .filters {
+      display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    }
+    @media (max-width: 992px) { .grid { grid-template-columns: repeat(3, 1fr); } .hero { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } .search input { width: 140px; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
+      display: flex; flex-direction: column;
+    }
+    .thumb { aspect-ratio: 4/3; background: #e2e8f0; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+    .body { padding: 12px; display: grid; gap: 8px; }
+    .price { font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .flex { display: flex; align-items: center; gap: 10px; }
+    .just-between { display: flex; align-items: center; justify-content: space-between; }
+    .cart {
+      position: fixed; right: 16px; bottom: 16px; z-index: 60;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 320px; box-shadow: var(--shadow); overflow: hidden;
+    }
+    .cart header { position: relative; border-bottom: 1px solid var(--border); }
+    .cart .wrap { padding: 12px; }
+    .cart .list { display: grid; gap: 10px; max-height: 300px; overflow: auto; }
+    .cart .item { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; }
+    .qty { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 999px; padding: 4px 8px; }
+    .footer { border-top: 1px solid var(--border); padding: 12px; display: grid; gap: 10px; }
+    .hide { display: none !important; }
+    .notice { background: #fff7ed; border: 1px dashed #fdba74; color: #9a3412; padding: 8px 10px; border-radius: 12px; font-size: 13px; }
+    /* Simple table for admin stock */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; font-size: 14px; }
+    .admin { margin-top: 28px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); padding: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo">G</div>
+        <div class="name">Toko Gocapan</div>
+      </div>
+      <div class="tools">
+        <div class="search">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#64748b" viewBox="0 0 256 256"><path d="M232.49,215.51l-45.13-45.13A88.11,88.11,0,1,0,136,224a87.45,87.45,0,0,0,52.59-17.64l45.13,45.13a12,12,0,0,0,17-17ZM48,136a72,72,0,1,1,72,72A72.08,72.08,0,0,1,48,136Z"></path></svg>
+          <input id="q" type="search" placeholder="Cari beras, minyak, sabun..." />
+        </div>
+        <button class="btn small" id="toggleCart">Keranjang</button>
+      </div>
+      <div class="tools">
+        <button class="pill" data-cat="Semua">Semua</button>
+        <button class="pill" data-cat="Sembako">Sembako</button>
+        <button class="pill" data-cat="Dapur">Dapur</button>
+        <button class="pill" data-cat="Kebersihan">Kebersihan</button>
+        <button class="pill" data-cat="Bayi">Bayi</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Belanja hemat, stok lengkap, harga jelas.</h1>
+        <p>Toko Gocapan menyediakan sembako dan kebutuhan rumah tangga untuk keluarga di Bandung dan sekitarnya. Pilih produk, masukkan ke keranjang, lalu checkout via WhatsApp.</p>
+        <div class="badges">
+          <span class="pill">Harga Rupiah</span>
+          <span class="pill">Filter kategori</span>
+          <span class="pill">Keranjang realtime</span>
+          <span class="pill">Checkout WA</span>
+        </div>
+      </div>
+      <div class="notice">
+        Catatan: Harga dapat berubah tergantung pemasok. Konfirmasi saat checkout sebelum pembayaran.
+      </div>
+    </section>
+
+    <section class="filters">
+      <button class="btn secondary" id="sortAsc">Urutkan harga: naik</button>
+      <button class="btn secondary" id="sortDesc">Urutkan harga: turun</button>
+      <button class="btn secondary" id="reset">Reset</button>
+    </section>
+
+    <section id="grid" class="grid"></section>
+
+    <section class="admin">
+      <h3>Stok & pengelolaan sederhana</h3>
+      <p class="muted">Tambahkan/ubah produk di bagian data JavaScript. Tabel di bawah ini hanya tampilan bantu.</p>
+      <div id="stockTableWrap"></div>
+    </section>
+  </main>
+
+  <aside id="cartPanel" class="cart hide" aria-label="Keranjang belanja">
+    <header>
+      <div class="wrap just-between">
+        <strong>Keranjang</strong>
+        <button class="btn small" id="closeCart">Tutup</button>
+      </div>
+    </header>
+    <div class="wrap">
+      <div id="cartList" class="list"></div>
+      <div class="footer">
+        <div class="just-between">
+          <span class="muted">Subtotal</span>
+          <strong id="subtotal">Rp0</strong>
+        </div>
+        <button id="checkout" class="btn">Checkout via WhatsApp</button>
+        <button id="clearCart" class="btn secondary">Kosongkan keranjang</button>
+      </div>
+    </div>
+  </aside>
+
+  <footer style="margin: 40px 0 60px; text-align:center; color: var(--muted);">
+    © 2025 Toko Gocapan — Bandung. Dibuat sederhana agar cepat dan mudah.
+  </footer>
+
+  <script>
+    // --------- Data produk (edit di sini) ----------
+    const PRODUCTS = [
+      { id: "BR001", name: "Beras Premium 5kg", price: 78000, unit: "sak 5kg", category: "Sembako", stock: 24 },
+      { id: "BR002", name: "Beras Medium 5kg", price: 69000, unit: "sak 5kg", category: "Sembako", stock: 30 },
+      { id: "MN001", name: "Minyak Goreng 1L", price: 17500, unit: "botol 1L", category: "Dapur", stock: 50 },
+      { id: "GS001", name: "Gula Pasir 1kg", price: 16500, unit: "pack 1kg", category: "Sembako", stock: 40 },
+      { id: "TP001", name: "Telur Ayam (10 butir)", price: 26000, unit: "rak 10", category: "Dapur", stock: 25 },
+      { id: "MI001", name: "Mi Instan (isi 5)", price: 14500, unit: "pack 5", category: "Sembako", stock: 80 },
+      { id: "SB001", name: "Sabun Mandi Batang", price: 5000, unit: "pcs", category: "Kebersihan", stock: 100 },
+      { id: "SH001", name: "Shampoo 200ml", price: 21000, unit: "botol", category: "Kebersihan", stock: 36 },
+      { id: "DT001", name: "Deterjen Bubuk 800g", price: 22000, unit: "pack", category: "Kebersihan", stock: 45 },
+      { id: "PW001", name: "Pewangi Pakaian 900ml", price: 18000, unit: "botol", category: "Kebersihan", stock: 28 },
+      { id: "SU001", name: "Susu UHT 1L", price: 21000, unit: "kotak", category: "Dapur", stock: 35 },
+      { id: "KM001", name: "Kecap Manis 600ml", price: 23000, unit: "botol", category: "Dapur", stock: 32 },
+      { id: "BT001", name: "Bumbu Racik (Ayam Goreng)", price: 6500, unit: "sachet", category: "Dapur", stock: 70 },
+      { id: "BY001", name: "Popok Bayi M (20)", price: 59000, unit: "pack", category: "Bayi", stock: 18 },
+      { id: "BY002", name: "Tisu Basah Bayi", price: 12000, unit: "pack", category: "Bayi", stock: 40 },
+    ];
+
+    // --------- Utilities ----------
+    const formatIDR = n =>
+      new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+
+    const state = {
+      q: "",
+      cat: "Semua",
+      sort: null, // 'asc' | 'desc' | null
+      cart: {} // id -> {product, qty}
+    };
+
+    // --------- Render grid ----------
+    const grid = document.getElementById('grid');
+    const qInput = document.getElementById('q');
+
+    function getFiltered() {
+      let items = PRODUCTS.slice();
+      if (state.q) {
+        const text = state.q.toLowerCase();
+        items = items.filter(p => (p.name.toLowerCase().includes(text) || p.category.toLowerCase().includes(text)));
+      }
+      if (state.cat && state.cat !== "Semua") items = items.filter(p => p.category === state.cat);
+      if (state.sort === 'asc') items.sort((a,b) => a.price - b.price);
+      if (state.sort === 'desc') items.sort((a,b) => b.price - a.price);
+      return items;
+    }
+
+    function renderGrid() {
+      const items = getFiltered();
+      grid.innerHTML = items.map(p => `
+        <article class="card">
+          <div class="thumb">Foto produk</div>
+          <div class="body">
+            <div class="just-between">
+              <strong>${p.name}</strong>
+              <span class="price">${formatIDR(p.price)}</span>
+            </div>
+            <div class="muted">${p.unit} • Kategori: ${p.category}</div>
+            <div class="just-between">
+              <span class="muted">Stok: ${p.stock}</span>
+              <div class="flex">
+                <button class="btn small" onclick="addToCart('${p.id}')">Tambah</button>
+                <button class="btn secondary small" onclick="detail('${p.id}')">Detail</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+      renderStockTable(items);
+    }
+
+    // --------- Stock table ----------
+    function renderStockTable(items) {
+      const wrap = document.getElementById('stockTableWrap');
+      wrap.innerHTML = `
+        <table>
+          <thead><tr><th>Kode</th><th>Produk</th><th>Kategori</th><th>Stok</th><th>Harga</th></tr></thead>
+          <tbody>
+            ${items.map(p => `<tr>
+              <td>${p.id}</td><td>${p.name}</td><td>${p.category}</td><td>${p.stock}</td><td>${formatIDR(p.price)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // --------- Cart ----------
+    const cartPanel = document.getElementById('cartPanel');
+    const cartList = document.getElementById('cartList');
+    const subtotalEl = document.getElementById('subtotal');
+
+    function addToCart(id) {
+      const product = PRODUCTS.find(p => p.id === id);
+      if (!product) return;
+      const item = state.cart[id] || { product, qty: 0 };
+      const nextQty = item.qty + 1;
+      if (nextQty > product.stock) {
+        alert('Stok tidak cukup.');
+        return;
+      }
+      state.cart[id] = { product, qty: nextQty };
+      renderCart();
+      openCart();
+    }
+
+    function updateQty(id, delta) {
+      const item = state.cart[id];
+      if (!item) return;
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) { delete state.cart[id]; }
+      else if (nextQty > item.product.stock) {
+        alert('Melebihi stok.');
+        return;
+      } else { state.cart[id].qty = nextQty; }
+      renderCart();
+    }
+
+    function removeItem(id) {
+      delete state.cart[id];
+      renderCart();
+    }
+
+    function cartItems() { return Object.values(state.cart); }
+
+    function cartSubtotal() {
+      return cartItems().reduce((sum, x) => sum + x.product.price * x.qty, 0);
+    }
+
+    function renderCart() {
+      const items = cartItems();
+      cartList.innerHTML = items.length ? items.map(x => `
+        <div class="item">
+          <div>
+            <strong>${x.product.name}</strong>
+            <div class="muted">${x.qty} x ${formatIDR(x.product.price)} = <strong>${formatIDR(x.product.price * x.qty)}</strong></div>
+            <div class="muted">Stok tersedia: ${x.product.stock}</div>
+          </div>
+          <div>
+            <div class="qty">
+              <button class="btn secondary small" onclick="updateQty('${x.product.id}', -1)">−</button>
+              <span>${x.qty}</span>
+              <button class="btn secondary small" onclick="updateQty('${x.product.id}', 1)">+</button>
+            </div>
+            <div style="margin-top:8px;">
+              <button class="btn small" onclick="removeItem('${x.product.id}')">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `).join('') : '<div class="muted">Keranjang kosong.</div>';
+      subtotalEl.textContent = formatIDR(cartSubtotal());
+    }
+
+    // --------- Detail (placeholder) ----------
+    function detail(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      alert(`${p.name}\nKategori: ${p.category}\nUnit: ${p.unit}\nHarga: ${formatIDR(p.price)}\nStok: ${p.stock}\n\nCatatan: Foto & deskripsi lengkap bisa ditambahkan.`);
+    }
+
+    // --------- Checkout via WhatsApp ----------
+    document.getElementById('checkout').addEventListener('click', () => {
+      const items = cartItems();
+      if (!items.length) { alert('Keranjang masih kosong.'); return; }
+      const subtotal = cartSubtotal();
+      const lines = items.map(x => `- ${x.product.name} (${x.qty} x ${formatIDR(x.product.price)}) = ${formatIDR(x.product.price * x.qty)}`);
+      const msg =
+        `Halo Toko Gocapan, saya ingin pesan:\n` +
+        lines.join('\n') + `\n\nSubtotal: ${formatIDR(subtotal)}\nAlamat: \nMetode bayar: \nCatatan: \n`;
+      const phone = "62812XXXXXXX"; // Ganti dengan nomor WA toko
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    });
+
+    // --------- Cart open/close ----------
+    function openCart() { cartPanel.classList.remove('hide'); }
+    function closeCart() { cartPanel.classList.add('hide'); }
+    document.getElementById('toggleCart').addEventListener('click', openCart);
+    document.getElementById('closeCart').addEventListener('click', closeCart);
+    document.getElementById('clearCart').addEventListener('click', () => { state.cart = {}; renderCart(); });
+
+    // --------- Search & filters ----------
+    qInput.addEventListener('input', (e) => { state.q = e.target.value.trim(); renderGrid(); });
+
+    [...document.querySelectorAll('.pill[data-cat]')].forEach(btn => {
+      btn.addEventListener('click', () => { state.cat = btn.dataset.cat; renderGrid(); });
+    });
+
+    document.getElementById('sortAsc').addEventListener('click', () => { state.sort = 'asc'; renderGrid(); });
+    document.getElementById('sortDesc').addEventListener('click', () => { state.sort = 'desc'; renderGrid(); });
+    document.getElementById('reset').addEventListener('click', () => { state.q = ""; qInput.value = ""; state.cat = "Semua"; state.sort = null; renderGrid(); });
+
+    // --------- Init ----------
+    renderGrid();
+    renderCart();
+  </script>
+</body>
+</html>
